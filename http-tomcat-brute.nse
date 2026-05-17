@@ -66,6 +66,8 @@ Driver = {
   end,
 	
   login = function( self, username, password)
+    -- print("username: "..username.."| password: "..password)
+    stdnse.print_debug(1, "TESTING: username: %s | password: %s", username, password)
     local credentials = {username = username, password = password}
     local response = http.get(self.host, self.port, self.uri, {auth = credentials, no_cache = true})
     stdnse.print_debug(2, "HTTP GET %s%s returned status %d", self.host, self.uri, response.status)
@@ -78,7 +80,10 @@ Driver = {
       end
 		  
       table.insert( nmap.registry.credentials.http, { username = username, password = password } )
-      return true, brute.Account:new( username, password, "OPEN")
+      local Account = brute.Account
+      -- print("VALID: username: "..username.."| password: "..password)
+      stdnse.print_debug(1, "VALID: username: %s | password: %s", username, password)
+      return true, Account:new( username, password, "OPEN")
     end
     return false, brute.Error:new( "Incorrect password" )
   end,
