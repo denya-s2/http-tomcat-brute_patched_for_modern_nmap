@@ -40,6 +40,7 @@ local shortport = require "shortport"
 local http      = require "http"
 local stdnse    = require "stdnse"
 local brute     = require "brute"
+local creds     = require "creds"
 
 portrule = shortport.http
 
@@ -66,7 +67,6 @@ Driver = {
   end,
 	
   login = function( self, username, password)
-    -- print("username: "..username.."| password: "..password)
     stdnse.print_debug(1, "TESTING: username: %s | password: %s", username, password)
     local credentials = {username = username, password = password}
     local response = http.get(self.host, self.port, self.uri, {auth = credentials, no_cache = true})
@@ -80,10 +80,8 @@ Driver = {
       end
 		  
       table.insert( nmap.registry.credentials.http, { username = username, password = password } )
-      local Account = brute.Account
-      -- print("VALID: username: "..username.."| password: "..password)
       stdnse.print_debug(1, "VALID: username: %s | password: %s", username, password)
-      return true, Account:new( username, password, "OPEN")
+      return true, creds.Account:new( username, password, creds.State.VALID)
     end
     return false, brute.Error:new( "Incorrect password" )
   end,
